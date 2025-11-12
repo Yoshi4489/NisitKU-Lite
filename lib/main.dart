@@ -3,8 +3,15 @@ import 'package:get/get.dart';
 import 'package:nisitku_lite/controllers/auth_controller.dart';
 import 'package:nisitku_lite/config/constants.dart';
 import 'routes.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 void main() async {
+  // initialize Hive
+  await Hive.initFlutter();
+
+  // open a box
+  await Hive.openBox("user_box");
+
   runApp(MainApp());
 }
 

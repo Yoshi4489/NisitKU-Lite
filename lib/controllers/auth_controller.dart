@@ -4,12 +4,14 @@ import 'package:logger/logger.dart';
 import 'package:nisitku_lite/services/auth_service.dart';
 import 'package:nisitku_lite/services/shared_preferences_service.dart';
 import 'package:nisitku_lite/utils/text.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class AuthController extends GetxController {
   final AuthService _authService = AuthService();
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   final SharedPreferencesService _prefsService = SharedPreferencesService();
   final Logger _logger = Logger();
+  final _hive = Hive.box("user_box");
 
   var isLoading = false.obs;
   var isAuthenticated = false.obs;
@@ -47,6 +49,7 @@ class AuthController extends GetxController {
           });
 
           await _updateUserPreferences(user);
+          saveDataToLocal();
 
           isAuthenticated(true);
           _logger.i('Login success: ${user.values}');
@@ -105,6 +108,7 @@ class AuthController extends GetxController {
           }
 
           _logger.i('User updated: ${user.values}');
+          saveDataToLocal();
 
           isAuthenticated(true);
         } else {
@@ -150,6 +154,7 @@ class AuthController extends GetxController {
           }
 
           _logger.i('User updated: ${user.values}');
+          saveDataToLocal();
         } else {
           _logger.w('Failed to get profile: ${profile['message']}');
 
@@ -184,5 +189,16 @@ class AuthController extends GetxController {
     await _storage.delete(key: 'token');
     await _storage.delete(key: 'student_id');
     await _prefsService.clearAll();
+  }
+
+  Future<void> saveDataToLocal() async {
+    try {
+      if (user.isNotEmpty) {
+        await _hive.put('user', user.value);
+      }
+      _logger.i('User saved locally.');
+    } catch (e) {
+      _logger.i('Failed to save user locally: $e');
+    }
   }
 }

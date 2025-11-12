@@ -26,7 +26,6 @@ class HomeScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Text("Banner"),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(8.0),

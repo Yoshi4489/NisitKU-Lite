@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:nisitku_lite/controllers/auth_controller.dart';
+import 'package:nisitku_lite/config/constants.dart';
+import 'routes.dart';
+
+void main() async {
+  runApp(MainApp());
+}
+
+class MainApp extends StatelessWidget {
+  MainApp({super.key});
+  final AuthController authController = Get.put(AuthController());
+
+  @override
+  Widget build(BuildContext context) {
+    return GetMaterialApp(
+      getPages: routes,
+      initialRoute: '/initialization',
+      theme: ThemeData(
+        fontFamily: 'Kanit',
+        scaffoldBackgroundColor: Colors.white,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color.fromRGBO(43, 110, 73, 1),
+          iconTheme: IconThemeData(color: Colors.black),
+          elevation: 0.0,
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          focusedBorder: UnderlineInputBorder(
+            borderSide: BorderSide(
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: Colors.black,
+          selectionColor: AppColors.secondary,
+          selectionHandleColor: AppColors.primary,  
+        ),
+      ),
+      darkTheme: ThemeData(
+        fontFamily: 'Kanit',
+        scaffoldBackgroundColor: Colors.black,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color.fromRGBO(13, 46, 29, 1),
+          elevation: 0.0,
+          titleTextStyle:
+              TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          iconTheme: IconThemeData(color: Colors.white),
+        ),
+      ),
+      themeMode: ThemeMode.system,
+    );
+  }
+}

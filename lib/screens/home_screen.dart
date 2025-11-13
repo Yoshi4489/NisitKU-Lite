@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nisitku_lite/components/appBar/navbar.dart';
+import 'package:nisitku_lite/components/text_header.dart';
 import 'package:nisitku_lite/controllers/auth_controller.dart';
 import 'package:nisitku_lite/utils/offline_image_service.dart';
 
@@ -11,70 +12,58 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final userMap = _authController.user;
-    final Map<String, dynamic> studentFields = {
-      "ชื่อจริง": "name_th",
-      "สาขา":"major_th",
-      "คณะ":"faculty_th",
-      "วิทยาเขต": "campus_th",
-      "ระดับการศึกาา": "level_th",
-      "อาจารย์ที่ปรึกษา": "advname_th",
-      "อีเมลอาจารย์ที่ปรึกษา":"adv_email"
-    };
 
     return Scaffold(
       appBar: NavBar(title: ""),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Left Column: Images
-                        Column(
-                          children: [
-                            if (_authController.user['img_profile'] != null)
-                              loadImageOfflineSync('img_profile'),
-                            const SizedBox(height: 16),
-                            if (_authController.user['img_barcode'] != null)
-                              loadImageOfflineSync('img_barcode'),
-                          ],
-                        ),
-                
-                        const SizedBox(width: 20), // Space between images and text
-                
-                        // Right Column: Student Info
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: userMap.entries
-                                .where((entry) => studentFields.containsValue(entry.key))
-                                .map((entry) {
-                              // Find the friendly key (e.g., "ชื่อจริง") for this entry
-                              final friendlyKey = studentFields.entries
-                                  .firstWhere((e) => e.value == entry.key)
-                                  .key;
-                
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 4),
-                                child: Text(
-                                  "$friendlyKey: ${entry.value}",
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+            SizedBox(
+              height: 80,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _buildMenuItem(Icons.account_circle, "Profile", "/account"),
+                  SizedBox(width: 10,),
+                  _buildMenuItem(Icons.location_pin, "Check In", "/check-in"),
+                  SizedBox(width: 10,),
+                  _buildMenuItem(Icons.article, "Grades", "grade"),
+                  SizedBox(width: 10,),
+                  _buildMenuItem(Icons.grid_view, "Main Menu", "main-menu"),
+                  SizedBox(width: 10,),
+                ],
               ),
+            ),
+            const SizedBox(height: 20),
+            const TextHeader(title: "Schedule",),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // helper widget to make items look consistent
+  Widget _buildMenuItem(IconData icon, String label, String path) {
+    return InkWell(
+      onTap: () {
+        Get.offNamed(path);
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: 80,
+        margin: const EdgeInsets.only(right: 12),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 35),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

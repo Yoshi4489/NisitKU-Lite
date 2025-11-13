@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nisitku_lite/components/dialog/alert/yes_no_dialog.dart';
+import 'package:nisitku_lite/controllers/auth_controller.dart';
 
 class NavBar extends StatelessWidget implements PreferredSizeWidget {
   String title;
+  final AuthController _authController = Get.put(AuthController());
   NavBar({super.key, required this.title});
-
-  void logOut(BuildContext context) {
-    YesNoDialog.show(context, title: "Log out", description: "ต้องออกจากระบบจริงๆหรือไม่", onYes: () { Get.offAllNamed("/login"); });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +42,7 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
         IconButton(onPressed: () { Get.offAllNamed("/home"); }, icon: const Icon(Icons.info)),
         // Logout
         IconButton(onPressed: () {
-          logOut(context);
+          YesNoDialog.show(context, title: "Log out", description: "ต้องออกจากระบบจริงๆหรือไม่", onYes: _authController.logout );
         }, icon: const Icon(Icons.exit_to_app)),
       ],
       bottom: PreferredSize(

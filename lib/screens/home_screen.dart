@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nisitku_lite/components/appBar/navbar.dart';
 import 'package:nisitku_lite/controllers/auth_controller.dart';
+import 'package:nisitku_lite/utils/offline_image_service.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
@@ -38,20 +39,10 @@ class HomeScreen extends StatelessWidget {
                         Column(
                           children: [
                             if (_authController.user['img_profile'] != null)
-                              Image.network(
-                                _authController.user['img_profile'],
-                                width: 150,
-                                height: 200,
-                                fit: BoxFit.fill,
-                              ),
+                              loadImageOfflineSync('img_profile'),
                             const SizedBox(height: 16),
                             if (_authController.user['img_barcode'] != null)
-                              Image.network(
-                                _authController.user['img_barcode'],
-                                width: 150,
-                                height: 70,
-                                fit: BoxFit.fitWidth,
-                              ),
+                              loadImageOfflineSync('img_barcode'),
                           ],
                         ),
                 

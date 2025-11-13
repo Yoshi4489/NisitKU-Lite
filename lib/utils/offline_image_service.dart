@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/cupertino.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 import 'package:http/http.dart' as http;
 
@@ -23,13 +22,13 @@ Future<void> saveImageOffline(String url, String key) async {
   }
 }
 
-Image loadImageOfflineSync(String key, {double width = 100, double height = 100}) {
+Image loadImageOfflineSync(String key) {
   final bytes = _hive.get(key) as Uint8List?;
   if (bytes != null) {
     _logger.i("Successfully using image offline: $key");
     return Image.memory(bytes, fit: BoxFit.cover);
   }
   _logger.i("Error using image offline: $key");
-  return Image.asset("assets/images/blank.png", width: width, height: height,);
+  return Image.asset("assets/images/blank.png");
 }
 

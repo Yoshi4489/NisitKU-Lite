@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nisitku_lite/components/appBar/navbar.dart';
 import 'package:nisitku_lite/components/schedule/schedule.dart';
-import 'package:nisitku_lite/components/text_header.dart';
 import 'package:nisitku_lite/controllers/auth_controller.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -37,7 +36,6 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 30),
-            const TextHeader(title: "Schedule",),
             Schedule(),
           ],
         ),

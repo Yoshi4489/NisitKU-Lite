@@ -25,10 +25,10 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       title: Text(
         title,
-        style: TextStyle(fontWeight: FontWeight.bold),
+        style: const TextStyle(fontSize: 20, color: Colors.white),
       ) ,
       leading: Padding(
-        padding: EdgeInsets.all(8),
+        padding: const EdgeInsets.all(8),
         child: Image.asset(
           'assets/icon/icon.png',
           width: 40,
@@ -50,9 +50,9 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         const SizedBox(width: 10,),
         if (!isConnected.value)
-          Text(_hive.get("user")['firstname_en'], style: TextStyle(fontSize: 20, color: Colors.white),)
+          Text(_hive.get("user")['firstname_en'], style: const TextStyle(fontSize: 20, color: Colors.white),)
         else
-          Text(userMap['firstname_en'], style: TextStyle(fontSize: 20, color: Colors.white),),
+          Text(userMap['firstname_en'], style: const TextStyle(fontSize: 20, color: Colors.white),),
         AppMenu(
             menuList: [
               PopupMenuItem(child: ListTile(
@@ -71,10 +71,10 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
               )),
               PopupMenuItem(child: ListTile(
                 onTap: () {
-                  Get.offNamed("account");
+                  Get.offNamed("/profile");
                 },
                 leading: const Icon(Icons.account_circle),
-                title: const Text("Account"),
+                title: const Text("Profile"),
               )),
               PopupMenuItem(child: ListTile(
                 onTap: () {

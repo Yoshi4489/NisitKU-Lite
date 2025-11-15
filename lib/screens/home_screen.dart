@@ -2,16 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nisitku_lite/components/appBar/navbar.dart';
 import 'package:nisitku_lite/components/schedule/schedule.dart';
-import 'package:nisitku_lite/controllers/auth_controller.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
-  final AuthController _authController = Get.find();
 
   @override
   Widget build(BuildContext context) {
-    final userMap = _authController.user;
-
     return Scaffold(
       appBar: NavBar(title: ""),
       body: SingleChildScrollView(
@@ -24,13 +20,13 @@ class HomeScreen extends StatelessWidget {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  _buildMenuItem(Icons.account_circle, "Profile", "/account"),
+                  _buildMenuItem(Icons.account_circle, "Profile", "/profile"),
                   SizedBox(width: 10,),
                   _buildMenuItem(Icons.location_pin, "Check In", "/check-in"),
                   SizedBox(width: 10,),
-                  _buildMenuItem(Icons.article, "Grades", "grade"),
+                  _buildMenuItem(Icons.article, "Grades", "/grade"),
                   SizedBox(width: 10,),
-                  _buildMenuItem(Icons.grid_view, "Main Menu", "main-menu"),
+                  _buildMenuItem(Icons.grid_view, "Main Menu", "/main-menu"),
                   SizedBox(width: 10,),
                 ],
               ),

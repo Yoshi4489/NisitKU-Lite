@@ -1,19 +1,149 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:nisitku_lite/components/appBar/navbar.dart';
+import 'package:nisitku_lite/components/text_header.dart';
 import 'package:nisitku_lite/controllers/auth_controller.dart';
 import 'package:get/get.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:nisitku_lite/utils/check_internet_connnection.dart';
+import 'package:nisitku_lite/utils/offline_image_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   final AuthController _authController = Get.find();
+  final isConnected = true.obs;
+  final _hive = Hive.box("user_box");
+
+  void checkConnection() async {
+    bool status = await checkNetworkConnectivity();
+    isConnected.value = status;
+  }
+
+
+
   @override
   Widget build(BuildContext context) {
     final userMap = _authController.user;
     return Scaffold(
       appBar: NavBar(title: "Profile"),
       body: SingleChildScrollView(
-        child: Text(userMap.toString()),
+        padding: EdgeInsets.all(16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const TextHeader(
+              title: "STUDENT INFO",
+              description: "ข้อมูลนิสิต",
+            ),
+            const SizedBox(height: 30,),
+            Row(
+              children: [
+                SizedBox(
+                  width: 100,
+                  height: 100,
+                  child: ClipOval(
+                    child: !isConnected.value ? Image.network(userMap['img_profile']) : loadImageOfflineSync('img_profile'),
+                  ),
+                ),
+                const SizedBox(width: 20,),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AutoSizeText(
+                        "ชื่อนิสิต : ${userMap['name_th']}",
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                        maxLines: 2,
+                      ),
+                      AutoSizeText(
+                        "รหัสนิสิต : ${userMap['id']}",
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                        maxLines: 2,
+                      )
+                    ],
+                  ),
+                )
+              ],
+            ),
+            const SizedBox(height: 20,),
+            Row(
+              children: [
+                const Icon(Icons.account_circle),
+                const SizedBox(width: 10,),
+                Expanded(
+                  child: AutoSizeText(
+                    "ชื่ออาจารย์ที่ปรึกษา : ${userMap['advname_th']}",
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
+                    )
+                  )
+              ],
+            ),
+            Row(
+              children: [
+                const Icon(Icons.email),
+                const SizedBox(width: 10,),
+                Expanded(
+                    child: AutoSizeText(
+                      "เมลอาจารย์ที่ปรึกษา : ${userMap['adv_email']}",
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                    )
+                )
+              ],
+            ),
+            const SizedBox(height: 20,),
+            const Divider(
+              height: 5,
+              thickness: 2,
+              color: Colors.grey,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildIconButton(Icons.book, "รายการยืม", () {}),
+                _buildIconButton(Icons.timer_off, "เกินกำหนดส่ง", () {}),
+                _buildIconButton(Icons.history_sharp, "ประวัติการยืม", () {}, showRightBorder: false)
+              ],
+            ),
+            const Divider(
+              height: 5,
+              thickness: 2,
+              color: Colors.grey,
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+Widget _buildIconButton(IconData icon, String title, Function action, {bool showRightBorder = true}) {
+  return Expanded(
+    child: InkWell(
+      onTap: () => action(),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          border: Border(
+            right: showRightBorder
+                ? const BorderSide(color: Colors.grey)
+                : BorderSide.none,
+          )
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon),
+            const SizedBox(height: 5,),
+            Text(title)
+          ],
+        ),
+      ),
+    ),
+  );
 }

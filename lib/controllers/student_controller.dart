@@ -35,7 +35,7 @@ class StudentController extends GetxController {
       final schedule = await _studentService.getClassSchedule(token.value, id.value);
 
       if (schedule['success']) {
-        _logger.i("body: ${schedule['data']}");
+        _logger.i("Class Schedule: ${schedule['data']}");
         classSchedule.value = schedule['data'];
       } else {
         _logger.i(schedule['message']);

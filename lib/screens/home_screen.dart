@@ -21,13 +21,13 @@ class HomeScreen extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 children: [
                   _buildMenuItem(Icons.account_circle, "Profile", "/profile"),
-                  SizedBox(width: 10,),
+                  const SizedBox(width: 10,),
                   _buildMenuItem(Icons.location_pin, "Check In", "/check-in"),
-                  SizedBox(width: 10,),
+                  const SizedBox(width: 10,),
                   _buildMenuItem(Icons.article, "Grades", "/grade"),
-                  SizedBox(width: 10,),
+                  const SizedBox(width: 10,),
                   _buildMenuItem(Icons.grid_view, "Main Menu", "/main-menu"),
-                  SizedBox(width: 10,),
+                  const SizedBox(width: 10,),
                 ],
               ),
             ),
@@ -48,7 +48,6 @@ class HomeScreen extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: Container(
         width: 80,
-        margin: const EdgeInsets.only(right: 12),
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

@@ -5,17 +5,24 @@ import 'package:nisitku_lite/services/auth_service.dart';
 import 'package:nisitku_lite/services/library_service.dart';
 
 class LibraryController extends GetxController {
-  final FlutterSecureStorage _storage = FlutterSecureStorage();
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
   final AuthService _authService = AuthService();
   final LibraryService _libraryService = LibraryService();
   final Logger _logger = Logger();
 
   var errorMessage = ''.obs;
   var libraryBorrowItem = {}.obs;
+  var libraryOverDue = {}.obs;
   var token = ''.obs;
   var id = ''.obs;
 
-  Future<void> getLibraryBorrowItem() async {
+  @override
+  void onInit() {
+    super.onInit();
+    getLibraryBorrowItems();
+  }
+
+  Future<void> getLibraryBorrowItems() async {
     try {
       token.value = await _storage.read(key: "token") ?? "";
       id.value = await _storage.read(key: "student_id") ?? "";
@@ -29,13 +36,40 @@ class LibraryController extends GetxController {
       final borrowedItems = await _libraryService.getLibraryBorrowItems(token.value, id.value);
 
       if (borrowedItems['success']) {
-        _logger.i("Borrowed Items: ${borrowedItems}");
+        _logger.i("Borrowed Items: $borrowedItems");
         libraryBorrowItem.value = borrowedItems['data'];
       } else {
         _logger.i(borrowedItems['message']);
+        errorMessage.value = borrowedItems['message'];
       }
     } catch(e) {
       _logger.e("Unexpected Error $e");
+    }
+  }
+
+  Future<void> getLibraryOverDueItems() async {
+    try {
+      token.value = await _storage.read(key: "token") ?? "";
+      id.value = await _storage.read(key: "id") ?? "";
+
+      if (token.isEmpty || id.isEmpty) {
+        _logger.i("Error coundn't get token: ${token.value}, id: ${id.value}");
+        errorMessage("เกิดข้อผิดพลาด กรุณาเข้าสู่ระบบใหม่อีกครั้ง");
+        _authService.logout();
+      }
+
+      final overDueItems = await _libraryService.getLibraryOverDueItems(token.value, id.value);
+
+      if (overDueItems['success']) {
+        _logger.i("Over Due Items: $overDueItems");
+        libraryOverDue.value = overDueItems['data'];
+      } else {
+        _logger.i(overDueItems['message']);
+        errorMessage.value = overDueItems['message'];
+      }
+
+    } catch (e) {
+      _logger.e("Unexpected Erorr $e");
     }
   }
 }

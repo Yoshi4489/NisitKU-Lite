@@ -1,25 +1,39 @@
 import 'package:auto_size_text/auto_size_text.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:nisitku_lite/components/appBar/navbar.dart';
+import 'package:nisitku_lite/components/library/borrow.dart';
+import 'package:nisitku_lite/components/library/overdue.dart';
 import 'package:nisitku_lite/components/text_header.dart';
 import 'package:nisitku_lite/controllers/auth_controller.dart';
 import 'package:get/get.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:nisitku_lite/utils/check_internet_connnection.dart';
-import 'package:nisitku_lite/utils/offline_image_service.dart';
+import 'package:nisitku_lite/utils/offline_save_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   final AuthController _authController = Get.find();
   final isConnected = true.obs;
-  final _hive = Hive.box("user_box");
+  final Rxn<Widget> page = Rxn<Widget>();
 
-  void checkConnection() async {
-    bool status = await checkNetworkConnectivity();
-    isConnected.value = status;
+  // Call checkConnection() once in the constructor
+  ProfileScreen({super.key}) {
+    checkConnection();
   }
 
+  void changeWidget(String key) {
+    if (key == "Borrow") {
+      page.value = Borrow();
+    } else if (key == "Overdue") {
+      page.value = OverDue();
+    } else {
 
+    }
+  }
+
+  void checkConnection() async {
+    // Use the more robust check for actual internet access
+    bool status = await checkInternetConnection();
+    isConnected.value = status;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,13 +53,16 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 30,),
             Row(
               children: [
-                SizedBox(
+                // Wrap the changing widget in Obx
+                Obx(() => SizedBox(
                   width: 100,
                   height: 100,
                   child: ClipOval(
-                    child: !isConnected.value ? Image.network(userMap['img_profile']) : loadImageOfflineSync('img_profile'),
+                    child: isConnected.value
+                        ? Image.network(userMap['img_profile'], fit: BoxFit.cover)
+                        : loadImageOfflineSync('img_profile'), // Assuming this is a non-network placeholder
                   ),
-                ),
+                )),
                 const SizedBox(width: 20,),
                 Expanded(
                   child: Column(
@@ -74,12 +91,12 @@ class ProfileScreen extends StatelessWidget {
                 const Icon(Icons.account_circle),
                 const SizedBox(width: 10,),
                 Expanded(
-                  child: AutoSizeText(
-                    "ชื่ออาจารย์ที่ปรึกษา : ${userMap['advname_th']}",
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 2,
+                    child: AutoSizeText(
+                      "ชื่ออาจารย์ที่ปรึกษา : ${userMap['advname_th']}",
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                     )
-                  )
+                )
               ],
             ),
             Row(
@@ -104,8 +121,8 @@ class ProfileScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildIconButton(Icons.book, "รายการยืม", () {}),
-                _buildIconButton(Icons.timer_off, "เกินกำหนดส่ง", () {}),
+                _buildIconButton(Icons.book, "รายการยืม", () => changeWidget("Borrow")),
+                _buildIconButton(Icons.timer_off, "เกินกำหนดส่ง", () => changeWidget("Overdue")),
                 _buildIconButton(Icons.history_sharp, "ประวัติการยืม", () {}, showRightBorder: false)
               ],
             ),
@@ -114,6 +131,7 @@ class ProfileScreen extends StatelessWidget {
               thickness: 2,
               color: Colors.grey,
             ),
+            Obx(() => page.value ?? Borrow())
           ],
         ),
       ),
@@ -129,11 +147,11 @@ Widget _buildIconButton(IconData icon, String title, Function action, {bool show
         margin: const EdgeInsets.symmetric(vertical: 5),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          border: Border(
-            right: showRightBorder
-                ? const BorderSide(color: Colors.grey)
-                : BorderSide.none,
-          )
+            border: Border(
+              right: showRightBorder
+                  ? const BorderSide(color: Colors.grey)
+                  : BorderSide.none,
+            )
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

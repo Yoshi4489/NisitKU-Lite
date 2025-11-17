@@ -1,12 +1,10 @@
 import 'package:get/get.dart';
 import 'package:nisitku_lite/config/api_config.dart';
 import 'package:nisitku_lite/utils/check_internet_connnection.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import 'package:nisitku_lite/utils/offline_image_service.dart';
+import 'package:nisitku_lite/utils/offline_save_service.dart';
 
 class AuthService extends GetxService {
   final GetHttpClient _httpClient = GetHttpClient();
-  final _hive = Hive.box("user_box");
 
   Future<Map<String, dynamic>> login(String username, String password) async {
     if (!await checkInternetConnection()) {
@@ -39,7 +37,7 @@ class AuthService extends GetxService {
     }
 
     if (!await checkInternetConnection()) {
-      final dynamic data = _hive.get("user");
+      final dynamic data = loadItemOffline("user");
       if (data is Map) {
         Map<String, dynamic> offlineData = Map<String, dynamic>.from(data);
         if (offlineData.isNotEmpty) {
@@ -60,7 +58,7 @@ class AuthService extends GetxService {
       );
 
       if (response.body[0]['status'] == 'true') {
-        _hive.put("user", response.body[0]);
+        saveItemOffline("user", response.body[0]);
         saveAllImageOffline(response);
         return {'success': true, 'forceLogout': false, 'data': response.body[0]};
       } else if (response.body[0]['status'] == 'false') {

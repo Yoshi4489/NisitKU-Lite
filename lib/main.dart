@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:nisitku_lite/controllers/auth_controller.dart';
 import 'package:nisitku_lite/config/constants.dart';
+import 'package:nisitku_lite/controllers/library_controller.dart';
 import 'package:nisitku_lite/controllers/student_controller.dart';
 import 'routes.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -20,6 +21,7 @@ class MainApp extends StatelessWidget {
   MainApp({super.key});
   final AuthController authController = Get.put(AuthController());
   final StudentController studentController = Get.put(StudentController());
+  final LibraryController libraryController = Get.put(LibraryController());
 
   @override
   Widget build(BuildContext context) {

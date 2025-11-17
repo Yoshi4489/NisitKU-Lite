@@ -32,3 +32,21 @@ Image loadImageOfflineSync(String key) {
   return Image.asset("assets/images/blank.png");
 }
 
+void saveItemOffline(String key, dynamic value) async {
+  try {
+    await _hive.put(key, value);
+    _logger.i("Successfully save $key to offline storage");
+  } catch (e) {
+    _logger.e("Error saving $key offline error: $e");
+  }
+}
+
+dynamic loadItemOffline(String key, {dynamic defaultValue}) {
+  final item = _hive.get(key);
+
+  if (item == null) {
+    return defaultValue;
+  }
+
+  return item;
+}

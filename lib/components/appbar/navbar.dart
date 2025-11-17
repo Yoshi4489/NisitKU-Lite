@@ -1,21 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:nisitku_lite/components/appbar/drawer/app_menu.dart';
-import 'package:nisitku_lite/utils/offline_image_service.dart';
+import 'package:nisitku_lite/utils/offline_save_service.dart';
 import 'package:nisitku_lite/utils/check_internet_connnection.dart';
 import 'package:nisitku_lite/controllers/auth_controller.dart';
 import 'package:get/get.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 
-class NavBar extends StatelessWidget implements PreferredSizeWidget {
+class NavBar extends StatefulWidget implements PreferredSizeWidget {
   String title;
   NavBar({super.key, required this.title});
 
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  State<StatefulWidget> createState() => _NavBar();
+}
+
+class _NavBar extends State<NavBar> {
   final isConnected = true.obs;
   final AuthController _authController = Get.find();
-  final _hive = Hive.box('user_box');
+
+  // 1. Call checkConnection from initState
+  @override
+  void initState() {
+    super.initState();
+    checkConnection();
+  }
 
   void checkConnection() async{
-    bool status = await checkNetworkConnectivity();
+    bool status = await checkInternetConnection();
     isConnected.value = status;
   }
 
@@ -24,7 +38,7 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
     final userMap = _authController.user;
     return AppBar(
       title: Text(
-        title,
+        widget.title,
         style: const TextStyle(fontSize: 20, color: Colors.white),
       ) ,
       leading: Padding(
@@ -36,23 +50,23 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: [
-        SizedBox(
+        // 2. Wrap changing UI in Obx
+        Obx(() => SizedBox(
           width: 40,
           height: 40,
           child: ClipOval(
-            child: !isConnected.value
+            child: isConnected.value
                 ? Image.network(
               userMap['img_profile'],
               fit: BoxFit.cover,
             )
                 : loadImageOfflineSync('img_profile'),
           ),
-        ),
+        )),
         const SizedBox(width: 10,),
-        if (!isConnected.value)
-          Text(_hive.get("user")['firstname_en'], style: const TextStyle(fontSize: 20, color: Colors.white),)
-        else
-          Text(userMap['firstname_en'], style: const TextStyle(fontSize: 20, color: Colors.white),),
+
+        Text(userMap['firstname_en'], style: const TextStyle(fontSize: 20, color: Colors.white),),
+
         AppMenu(
             menuList: [
               PopupMenuItem(child: ListTile(
@@ -85,14 +99,14 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
               )),
               PopupMenuItem(child: ListTile(
                 onTap: () {
-                  Navigator.pop(context);
+                  _authController.logout();
                 },
                 leading: const Icon(Icons.exit_to_app),
                 title: const Text("Logout"),
               )),
               PopupMenuItem(child: ListTile(
                 onTap: () {
-                  _authController.logout();
+                  Navigator.pop(context);
                 },
                 leading: const Icon(Icons.cancel),
                 title: const Text("Close"),
@@ -103,7 +117,4 @@ class NavBar extends StatelessWidget implements PreferredSizeWidget {
       ],
     );
   }
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }

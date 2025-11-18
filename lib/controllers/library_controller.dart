@@ -17,14 +17,6 @@ class LibraryController extends GetxController {
   var token = ''.obs;
   var id = ''.obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-    getLibraryBorrowItems();
-    getLibraryOverDueItems();
-    getLibraryHistoryItems();
-  }
-
   Future<void> getLibraryBorrowItems() async {
     try {
       token.value = await _storage.read(key: "token") ?? "";

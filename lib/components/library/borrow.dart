@@ -5,13 +5,23 @@ import 'package:get/get.dart';
 import 'package:nisitku_lite/utils/check_internet_connnection.dart';
 import 'package:flutter/material.dart';
 
-class Borrow extends StatelessWidget {
-  Borrow({super.key}) {
-    checkConnection();
-  }
+class Borrow extends StatefulWidget {
+  const Borrow({super.key});
 
+  @override
+  State<Borrow> createState() => _BorrowState();
+}
+
+class _BorrowState extends State<Borrow> {
   final LibraryController _libraryController = Get.find();
-  final isConnected = true.obs;
+  final RxBool isConnected = true.obs;
+
+  @override
+  void initState() {
+    super.initState();
+    checkConnection();
+    _libraryController.getLibraryBorrowItems();
+  }
 
   void checkConnection() async {
     final status = await checkNetworkConnectivity();
@@ -21,39 +31,45 @@ class Borrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borrowedItems = _libraryController.libraryBorrowItems;
+
     return Obx(() {
-      if (!isConnected.value) {
+      if (!isConnected.value && borrowedItems.isEmpty) {
         return const Center(
-          child: Text("ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง", style: const TextStyle(color: Colors.red,)),
-        );
-      }
-      else if (borrowedItems.isEmpty) {
-        return const Center(
-          child: CircularProgressIndicator(),
+          child: Text(
+            "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง",
+            style: TextStyle(color: Colors.red),
+          ),
         );
       }
 
+      if (borrowedItems.isEmpty) {
+        return const Center(child: CircularProgressIndicator());
+      }
+
+      final books = borrowedItems['books'] ?? [];
+
       return Column(
         children: [
-          if (borrowedItems['books'] != null && borrowedItems['books'].isNotEmpty)
-            ...List.generate(borrowedItems['books'].length, (index) {
-              final book = borrowedItems['books'][index];
-              return Container(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TextHeader(
-                      title: "Title: ${book['title']}",
-                      description: "Id: ${book['id']}",
+          if (books.isNotEmpty)
+            ...books.map((book) => Container(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextHeader(
+                    title: "Title: ${book['title']}",
+                    description: "Id: ${book['id']}",
+                  ),
+                  Text(
+                    "Due Date: ${book['date_due']}",
+                    style: const TextStyle(
+                      color: Colors.red,
+                      fontWeight: FontWeight.bold,
                     ),
-                    Text(
-                      "Due Date: ${book['date_due']}",
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  ],
-                ),
-              );
-            })
+                  ),
+                ],
+              ),
+            ))
           else
             const Text(
               "ไม่พบรายการการยืม ณ ขณะนี้",

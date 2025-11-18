@@ -2,6 +2,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:nisitku_lite/components/appBar/navbar.dart';
 import 'package:nisitku_lite/components/library/borrow.dart';
+import 'package:nisitku_lite/components/library/history.dart';
 import 'package:nisitku_lite/components/library/overdue.dart';
 import 'package:nisitku_lite/components/text_header.dart';
 import 'package:nisitku_lite/controllers/auth_controller.dart';
@@ -25,7 +26,7 @@ class ProfileScreen extends StatelessWidget {
     } else if (key == "Overdue") {
       page.value = OverDue();
     } else {
-
+      page.value = History();
     }
   }
 
@@ -123,7 +124,7 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 _buildIconButton(Icons.book, "รายการยืม", () => changeWidget("Borrow")),
                 _buildIconButton(Icons.timer_off, "เกินกำหนดส่ง", () => changeWidget("Overdue")),
-                _buildIconButton(Icons.history_sharp, "ประวัติการยืม", () {}, showRightBorder: false)
+                _buildIconButton(Icons.history_sharp, "ประวัติการยืม", () => changeWidget("History"), showRightBorder: false)
               ],
             ),
             const Divider(

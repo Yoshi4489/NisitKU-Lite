@@ -11,8 +11,9 @@ class LibraryController extends GetxController {
   final Logger _logger = Logger();
 
   var errorMessage = ''.obs;
-  var libraryBorrowItem = {}.obs;
-  var libraryOverDue = {}.obs;
+  var libraryBorrowItems = {}.obs;
+  var libraryOverDueItems = {}.obs;
+  var libraryHistoryItems = {}.obs;
   var token = ''.obs;
   var id = ''.obs;
 
@@ -20,6 +21,8 @@ class LibraryController extends GetxController {
   void onInit() {
     super.onInit();
     getLibraryBorrowItems();
+    getLibraryOverDueItems();
+    getLibraryHistoryItems();
   }
 
   Future<void> getLibraryBorrowItems() async {
@@ -27,7 +30,7 @@ class LibraryController extends GetxController {
       token.value = await _storage.read(key: "token") ?? "";
       id.value = await _storage.read(key: "student_id") ?? "";
 
-      if (token.isEmpty || id.isNotEmpty) {
+      if (token.isEmpty || id.isEmpty) {
         _logger.i("Error coundn't get token: ${token.value}, id: ${id.value}");
         errorMessage("เกิดข้อผิดพลาด กรุณาเข้าสู่ระบบใหม่อีกครั้ง");
         _authService.logout();
@@ -37,7 +40,7 @@ class LibraryController extends GetxController {
 
       if (borrowedItems['success']) {
         _logger.i("Borrowed Items: $borrowedItems");
-        libraryBorrowItem.value = borrowedItems['data'];
+        libraryBorrowItems.value = borrowedItems['data'];
       } else {
         _logger.i(borrowedItems['message']);
         errorMessage.value = borrowedItems['message'];
@@ -50,7 +53,7 @@ class LibraryController extends GetxController {
   Future<void> getLibraryOverDueItems() async {
     try {
       token.value = await _storage.read(key: "token") ?? "";
-      id.value = await _storage.read(key: "id") ?? "";
+      id.value = await _storage.read(key: "student_id") ?? "";
 
       if (token.isEmpty || id.isEmpty) {
         _logger.i("Error coundn't get token: ${token.value}, id: ${id.value}");
@@ -62,7 +65,7 @@ class LibraryController extends GetxController {
 
       if (overDueItems['success']) {
         _logger.i("Over Due Items: $overDueItems");
-        libraryOverDue.value = overDueItems['data'];
+        libraryOverDueItems.value = overDueItems['data'];
       } else {
         _logger.i(overDueItems['message']);
         errorMessage.value = overDueItems['message'];
@@ -70,6 +73,31 @@ class LibraryController extends GetxController {
 
     } catch (e) {
       _logger.e("Unexpected Erorr $e");
+    }
+  }
+
+  Future<void> getLibraryHistoryItems() async{
+    try {
+      token.value = await _storage.read(key: "token") ?? "";
+      id.value = await _storage.read(key: "student_id") ?? "";
+
+      if (token.isEmpty || id.isEmpty) {
+        _logger.i("Error coundn't get token: ${token.value}, id: ${id.value}");
+        errorMessage("เกิดข้อผิดพลาด กรุณาเข้าสู่ระบบใหม่อีกครั้ง");
+        _authService.logout();
+      }
+
+      final historyItems = await _libraryService.getLibraryHistoryItems(token.value, id.value);
+
+      if (historyItems['success']) {
+        libraryHistoryItems.value = historyItems['data'];
+        _logger.i("History Items: ${historyItems['data']}");
+      } else {
+        _logger.i(historyItems['message']);
+        errorMessage.value = historyItems['message'];
+      }
+    } catch(e) {
+      _logger.e("Unexpected Error $e");
     }
   }
 }

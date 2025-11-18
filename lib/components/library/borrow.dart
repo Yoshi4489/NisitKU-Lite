@@ -20,7 +20,7 @@ class Borrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borrowedItems = _libraryController.libraryBorrowItem;
+    final borrowedItems = _libraryController.libraryBorrowItems;
     return Obx(() {
       if (!isConnected.value) {
         return const Center(
@@ -29,20 +29,36 @@ class Borrow extends StatelessWidget {
       }
       else if (borrowedItems.isEmpty) {
         return const Center(
-          child: Text("ไม่พบรายการ การยืม ณ ขณะนี้", style: const TextStyle(color: Colors.red,)),
+          child: CircularProgressIndicator(),
         );
       }
 
       return Column(
         children: [
-          Card(
-            child: Column(
-              children: [
-                TextHeader(title: borrowedItems['title'], description: borrowedItems['id'],),
-                Text("due date: ${borrowedItems['date_due']}"),
-              ],
+          if (borrowedItems['books'] != null && borrowedItems['books'].isNotEmpty)
+            ...List.generate(borrowedItems['books'].length, (index) {
+              final book = borrowedItems['books'][index];
+              return Container(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextHeader(
+                      title: "Title: ${book['title']}",
+                      description: "Id: ${book['id']}",
+                    ),
+                    Text(
+                      "Due Date: ${book['date_due']}",
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                  ],
+                ),
+              );
+            })
+          else
+            const Text(
+              "ไม่พบรายการการยืม ณ ขณะนี้",
+              style: TextStyle(color: Colors.red),
             ),
-          )
         ],
       );
     });

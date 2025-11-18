@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:nisitku_lite/components/text_header.dart';
 import 'package:nisitku_lite/controllers/library_controller.dart';
 import 'package:nisitku_lite/utils/check_internet_connnection.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +16,7 @@ class OverDue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final overDueItems = libraryController.libraryOverDue;
+    final overDueItems = libraryController.libraryOverDueItems;
     return Obx(() {
       if (!isConnected.value) {
         return const Center(
@@ -23,12 +24,38 @@ class OverDue extends StatelessWidget {
         );
       } else if (overDueItems.isEmpty) {
         return const Center(
-          child: Text("ไม่พบรายการ การส่งคืนล่าช้า ณ ขณะนี้", style: const TextStyle(color: Colors.red),),
+          child: CircularProgressIndicator(),
         );
       }
-      else {
-        return Text("");
-      }
+
+      return Column(
+        children: [
+          if (overDueItems['books'] != null && overDueItems['books'].isNotEmpty)
+            ...List.generate(overDueItems['books'].length, (index) {
+              final book = overDueItems['books'][index];
+              return Container(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextHeader(
+                      title: "Title: ${book['title']}",
+                      description: "Id: ${book['id']}",
+                    ),
+                    Text(
+                      "Due Date: ${book['date_due']}",
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                  ],
+                ),
+              );
+            })
+          else
+            const Text(
+              "ไม่พบรายการการยืม ณ ขณะนี้",
+              style: TextStyle(color: Colors.red),
+            ),
+        ],
+      );
     });
   }
 }

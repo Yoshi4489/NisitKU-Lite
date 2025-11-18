@@ -7,7 +7,7 @@ class LibraryService extends GetxService {
   Future<Map<String, dynamic>> getLibraryBorrowItems(String token, String id) async{
     try {
       final response = await _httpClient.post(
-          '${ApiConfig.libraryUrl}kulib.php',
+          ApiConfig.libraryUrl,
           body: {
             "action": "borrow",
             "app": "NisitKU",
@@ -16,20 +16,20 @@ class LibraryService extends GetxService {
           }
       );
 
-      if (response.body[0]['status']) {
-        return { "success": true, "data": response.body[0], };
+      if (response.body['status'] == "true") {
+        return { "success": true, "data": response.body['data'], "contact": response.body['libContact'] };
       } else {
         return { "success": false, "message": "เกิดข้อผิดพลาด ไม่สามารถดึงข้อมูลได้ในขณะนี้" };
       }
     } catch(e) {
-      return { "success": false, "message": "เกิดข้อผิดพลาด ไม่สามารถดึงข้อมูลได้ในขณะนี้" };
+      return { "success": false, "message": "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ โปรดลองอีกครั้ง" };
     }
   }
 
   Future<Map<String, dynamic>> getLibraryOverDueItems(String token, String id) async{
     try {
       final response = await _httpClient.post(
-        "${ApiConfig.libraryUrl}kulib.php",
+        ApiConfig.libraryUrl,
         body: {
           "action": "overdue",
           "app": "NisitKU",
@@ -38,13 +38,35 @@ class LibraryService extends GetxService {
         }
       );
 
-      if (response.body[0]['status']) {
-        return { "success": true, "data": response.body[0] };
+      if (response.body['status'] == "true") {
+        return { "success": true, "data": response.body['data'], "contact": response.body['libContact'] };
       } else {
         return { "success": false, "message": "เกิดข้อผิดพลาด ไม่สามารถดึงข้อมูลได้ในขณะนี้" };
       }
     } catch(e) {
-      return { "success": false, "message": "เกิดข้อผิดพลาด ไม่สามารถดึงข้อมูลได้ในขณะนี้" };
+      return { "success": false, "message": "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ โปรดลองอีกครั้ง" };
+    }
+  }
+
+  Future<Map<String, dynamic>> getLibraryHistoryItems(String token, String id) async {
+    try {
+      final response = await _httpClient.post(
+        ApiConfig.libraryUrl,
+        body: {
+          "app": "NisitKU",
+          "action": "readinglog",
+          "id": id,
+          "token": token
+        },
+      );
+
+      if (response.body['status'] == "true") {
+        return { "success": true, "data": response.body['data'], "contact": response.body['libContact'] };
+      } else {
+        return { "success": false, "message": "เกิดข้อผิดพลาด ไม่สามารถดึงข้อมูลได้ในขณะนี้" };
+      }
+    } catch(e) {
+      return { "success": false, "message": "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ โปรดลองอีกครั้ง" };
     }
   }
 }

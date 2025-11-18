@@ -9,6 +9,7 @@ class StudentController extends GetxController {
   var id = ''.obs;
   var errorMessage = ''.obs;
   var classSchedule = {}.obs;
+  var gradesList = [].obs;
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
   final StudentService _studentService = StudentService();
@@ -43,6 +44,30 @@ class StudentController extends GetxController {
 
     } catch (e) {
       _logger.e("Unexpected Error: $e");
+    }
+  }
+
+  Future<void> getStudentGrade() async{
+    try {
+      token.value = await _storage.read(key: "token") ?? '';
+      id.value = await _storage.read(key: "student_id") ?? '';
+
+      if (token.isEmpty || id.isEmpty) {
+        _logger.i("Error couldn't get token:${token.value}, id:${id.value}");
+        errorMessage("เกิดข้อผิลพลาด กรุณาเข้าสู่ระบบใหม่อีกครั้ง");
+        _authService.logout();
+      }
+
+      final grades = await _studentService.getStudentGrade(token.value, id.value);
+
+      if (grades['success']) {
+        _logger.i("Grades: ${grades['data']}");
+        gradesList.value = grades['data'];
+      } else {
+        _logger.i(grades['message']);
+      }
+    } catch(e) {
+      _logger.e("Unexpected Error $e");
     }
   }
 }

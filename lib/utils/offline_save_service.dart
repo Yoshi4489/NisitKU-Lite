@@ -11,7 +11,7 @@ Future<void> saveImageOffline(String url, String key) async {
   try {
     final response = await http.get(Uri.parse(url));
 
-    if (response.statusCode == 200 && response.bodyBytes != null) {
+    if (response.statusCode == 200) {
       await _hive.put(key, response.bodyBytes);
       _logger.i("Image saved successfully: $key");
     } else {

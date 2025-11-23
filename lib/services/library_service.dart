@@ -22,6 +22,7 @@ class LibraryService extends GetxService {
         return { "success": false, "message": "เกิดข้อผิดพลาด ไม่สามารถดึงข้อมูลได้ในขณะนี้" };
       }
     } catch(e) {
+      print(e);
       return { "success": false, "message": "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ โปรดลองอีกครั้ง" };
     }
   }
@@ -44,6 +45,7 @@ class LibraryService extends GetxService {
         return { "success": false, "message": "เกิดข้อผิดพลาด ไม่สามารถดึงข้อมูลได้ในขณะนี้" };
       }
     } catch(e) {
+      print(e);
       return { "success": false, "message": "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ โปรดลองอีกครั้ง" };
     }
   }
@@ -66,6 +68,7 @@ class LibraryService extends GetxService {
         return { "success": false, "message": "เกิดข้อผิดพลาด ไม่สามารถดึงข้อมูลได้ในขณะนี้" };
       }
     } catch(e) {
+      print(e);
       return { "success": false, "message": "ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้ โปรดลองอีกครั้ง" };
     }
   }

@@ -4,6 +4,7 @@ import 'package:nisitku_lite/components/appBar/navbar.dart';
 import 'package:nisitku_lite/components/text_header.dart';
 import 'package:nisitku_lite/controllers/student_controller.dart';
 import 'package:get/get.dart';
+import 'package:nisitku_lite/utils/getAcademicYear.dart';
 
 class GradeScreen extends StatefulWidget {
   const GradeScreen({super.key});
@@ -26,7 +27,7 @@ class _GradeScreen extends State<GradeScreen> {
   Widget build(BuildContext context) {
     final grades = _studentController.gradesList;
     return Scaffold(
-      appBar: NavBar(title: "G R A D E S"),
+      appBar: NavBar(title: "Grades"),
       body: isConnected.value
           ? SingleChildScrollView(
               padding: EdgeInsets.all(16),
@@ -36,12 +37,11 @@ class _GradeScreen extends State<GradeScreen> {
                     child: CircularProgressIndicator(),
                   );
                 }
-
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const TextHeader(
-                      title: "Grade",
+                      title: "Grades",
                       description: "ผลการเรียน",
                     ),
                     Card(
@@ -72,39 +72,88 @@ class _GradeScreen extends State<GradeScreen> {
                         final courses = grades[index]['courses'];
                         return Card(
                           child: ExpansionTile(
-                            title: Text("${index} ${grade['year']} ${grade['semester']}"),
-                              children: List.generate(courses.length, (courseIndex) {
-                                final course = courses[courseIndex];
-                                return Padding(
-                                  padding: const EdgeInsets.all(12),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        course['course_id'],
-                                        style: const TextStyle(fontWeight: FontWeight.bold),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              course['course_name'],
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
+                            title: Text("ปี ${getAcademicYear(index)} เทอม ${grade['semester']} ปีการศึกษา ${grade['year']}"),
+                              children: [
+                                ...List.generate(courses.length, (courseIndex) {
+                                  final course = courses[courseIndex];
+                                  return Padding(
+                                    padding: const EdgeInsets.all(12),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // ... inside the List.generate for courses ...
+                                        Row(
+                                          // Align items to the start vertically for better multi-line readability
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            // 1. Course ID and Name (60% width)
+                                            Expanded(
+                                              flex: 6, // 6 out of 10 total flex points
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    course['course_id'],
+                                                    style: const TextStyle(fontWeight: FontWeight.bold),
+                                                  ),
+                                                  Text(
+                                                    course['course_name'],
+                                                    maxLines: 2,
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Text("${course['credit']}"),
-                                          const SizedBox(width: 16),
-                                          Text(course['grade']),
-                                        ],
-                                      ),
+                                            // Spacer for separation
+                                            const SizedBox(width: 8),
+
+                                            // 2. Credit (20% width)
+                                            Expanded(
+                                              flex: 2, // 2 out of 10 total flex points
+                                              child: Text(
+                                                "${course['credit']}",
+                                                textAlign: TextAlign.center, // Center the credit value
+                                              ),
+                                            ),
+
+                                            // 3. Grade (20% width)
+                                            Expanded(
+                                              flex: 2,
+                                              child: Text(
+                                                course['grade'],
+                                                textAlign: TextAlign.center, // Center the grade value
+                                              ),
+                                            ),
+                                          ],
+                                        )
+// ...
+                                      ],
+                                    ),
+                                  );
+                                }),
+                                const SizedBox(height: 10,),
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      const Text('ผลการเรียนเฉลี่ย (sem G.P.A): '),
+                                      Text(grade['sm_gpa'].toString())
                                     ],
                                   ),
-                                );
-                              })
+                                ),
+                                const SizedBox(height: 10,),
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      const Text('ผลการเรียนเฉลี่ยสะสม (cum G.P.A): '),
+                                      Text(grade['cum_gpa'].toString())
+                                    ],
+                                  ),
+                                )
+                              ]
                           ),
                         );
                       }),

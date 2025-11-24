@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:nisitku_lite/screens/checkin_screen.dart';
 import 'package:nisitku_lite/screens/grade_screen.dart';
 import 'package:nisitku_lite/screens/home_screen.dart';
 import 'package:nisitku_lite/screens/initialization_screen.dart';
@@ -29,6 +30,10 @@ final List<GetPage> routes = [
   ),
   GetPage(
       name: '/grade',
-      page: () => GradeScreen(),
+      page: () => const GradeScreen(),
+  ),
+  GetPage(
+    name: '/check-in',
+    page: () => const CheckInScreen(),
   )
 ];

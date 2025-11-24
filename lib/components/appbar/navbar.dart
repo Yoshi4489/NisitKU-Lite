@@ -92,7 +92,7 @@ class _NavBar extends State<NavBar> {
               )),
               PopupMenuItem(child: ListTile(
                 onTap: () {
-                  Get.offNamed("/checkin");
+                  Get.offNamed("/check-in");
                 },
                 leading: const Icon(Icons.location_pin),
                 title: const Text("Check in"),

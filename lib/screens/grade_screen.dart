@@ -30,7 +30,7 @@ class _GradeScreen extends State<GradeScreen> {
       appBar: NavBar(title: "Grades"),
       body: isConnected.value
           ? SingleChildScrollView(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               child: Obx(() {
                 if (grades.isEmpty) {
                   return const Center(
@@ -44,6 +44,7 @@ class _GradeScreen extends State<GradeScreen> {
                       title: "Grades",
                       description: "ผลการเรียน",
                     ),
+                    const SizedBox(height: 20,),
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16.0),
